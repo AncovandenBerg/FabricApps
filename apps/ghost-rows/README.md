@@ -17,7 +17,6 @@ All data is synthetic. No real people, companies or bank accounts.
 
 | Read | For |
 | --- | --- |
-| [docs/submission/WRITEUP.md](docs/submission/WRITEUP.md) | What it does, how it works, how it was built |
 | [AGENT_LOG.md](AGENT_LOG.md) | How coding agents were used, session by session, with corrections |
 | [HANDOVER.md](HANDOVER.md) | The original brief, with dated amendments |
 | [docs/playthrough-solved.md](docs/playthrough-solved.md) | A full solved game |
