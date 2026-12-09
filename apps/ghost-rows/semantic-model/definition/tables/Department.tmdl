@@ -1,0 +1,31 @@
+/// Municipal departments that hold the budgets.
+table Department
+
+	/// Number of departments in the ledger.
+	measure '# Departments' = COUNTROWS(Department)
+		formatString: #,##0
+
+	/// Key. Hidden because it is plumbing, not a fact.
+	column 'Department Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_id
+
+	/// Name of the department, for example Planning.
+	column 'Department Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	/// Annual budget for the department in euro.
+	column 'Budget EUR'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: budget_eur
+
+	partition 'Department partition' = entity
+		mode: directLake
+		source
+			entityName: department
+			expressionSource: 'DirectLake - Ghost Rows'

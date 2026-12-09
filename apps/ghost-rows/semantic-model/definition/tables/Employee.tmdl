@@ -1,0 +1,55 @@
+/// People who raise, approve and are paid against the ledger.
+/// Their approval limit is what makes split invoices detectable.
+table Employee
+
+	/// Number of employees.
+	measure '# Employees' = COUNTROWS(Employee)
+		formatString: #,##0
+
+	/// Mean approval limit across the selected employees.
+	measure 'Average Approval Limit EUR' = AVERAGE(Employee[Approval Limit EUR])
+		formatString: #,##0
+
+	/// Key.
+	column 'Employee Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	/// Full name.
+	column 'Employee Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	/// Foreign key to the department.
+	column 'Department Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_id
+
+	/// Job role, which determines the approval limit.
+	column Role
+		dataType: string
+		summarizeBy: none
+		sourceColumn: role
+
+	/// Largest invoice in euro this person may approve alone. Invoices that sit just under it are worth a second look.
+	column 'Approval Limit EUR'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: approval_limit_eur
+
+	/// Bank account. Synthetic and deliberately invalid. A vendor sharing this account is a serious finding.
+	column IBAN
+		dataType: string
+		summarizeBy: none
+		sourceColumn: iban
+
+	partition 'Employee partition' = entity
+		mode: directLake
+		source
+			entityName: employee
+			expressionSource: 'DirectLake - Ghost Rows'

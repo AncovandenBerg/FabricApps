@@ -1,0 +1,57 @@
+/// Orders raised before the spend.
+/// An invoice with no purchase order is not automatically wrong, but it is unusual.
+table 'Purchase Order'
+
+	/// Number of purchase orders.
+	measure '# Purchase Orders' = COUNTROWS('Purchase Order')
+		formatString: #,##0
+
+	/// Total value ordered in euro.
+	measure 'Total Ordered EUR' = SUM('Purchase Order'[Amount EUR])
+		formatString: #,##0.00
+
+	/// Key.
+	column 'PO Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: po_id
+
+	/// Foreign key to the department.
+	column 'Department Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_id
+
+	/// Foreign key to the supplier.
+	column 'Vendor Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	/// Foreign key to the employee who raised the order.
+	column 'Requester Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: requester_id
+
+	/// Date the purchase order was raised.
+	column 'PO Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: po_date
+
+	/// Ordered amount in euro.
+	column 'Amount EUR'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: amount_eur
+
+	partition 'PurchaseOrder partition' = entity
+		mode: directLake
+		source
+			entityName: purchaseorder
+			expressionSource: 'DirectLake - Ghost Rows'

@@ -1,0 +1,50 @@
+/// Suppliers that invoice the municipality.
+/// Every identifier here is synthetic.
+table Vendor
+
+	/// Number of suppliers.
+	measure '# Vendors' = COUNTROWS(Vendor)
+		formatString: #,##0
+
+	/// Key.
+	column 'Vendor Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	/// Company name.
+	column 'Vendor Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	/// City the supplier trades from.
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	/// Company registration. Synthetic and deliberately not the shape of a real one.
+	column 'Company Number'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: company_number
+
+	/// Bank account the supplier is paid into.
+	column IBAN
+		dataType: string
+		summarizeBy: none
+		sourceColumn: iban
+
+	/// When the supplier record was created. A recent date on a supplier with no purchase orders is worth attention.
+	column 'Created Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: created_date
+
+	partition 'Vendor partition' = entity
+		mode: directLake
+		source
+			entityName: vendor
+			expressionSource: 'DirectLake - Ghost Rows'

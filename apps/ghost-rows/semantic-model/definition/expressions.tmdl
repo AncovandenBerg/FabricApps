@@ -1,0 +1,5 @@
+expression 'DirectLake - Ghost Rows' =
+		let
+			Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/f4fb8f64-1315-4a9d-ab37-9b4f1f2dc533/5deae0ff-8f1e-47d0-9a51-34407ba17731", [HierarchicalNavigation=true])
+		in
+			Source

@@ -1,0 +1,39 @@
+relationship 'Employee to Department'
+	fromColumn: Employee.'Department Id'
+	toColumn: Department.'Department Id'
+
+relationship 'Invoice to Vendor'
+	fromColumn: Invoice.'Vendor Id'
+	toColumn: Vendor.'Vendor Id'
+
+relationship 'Invoice to Purchase Order'
+	fromColumn: Invoice.'PO Id'
+	toColumn: 'Purchase Order'.'PO Id'
+
+relationship 'Approval to Invoice'
+	crossFilteringBehavior: bothDirections
+	fromColumn: Approval.'Invoice Id'
+	toColumn: Invoice.'Invoice Id'
+
+relationship 'Approval to Employee'
+	fromColumn: Approval.'Approver Id'
+	toColumn: Employee.'Employee Id'
+
+relationship 'Payment to Invoice'
+	fromColumn: Payment.'Invoice Id'
+	toColumn: Invoice.'Invoice Id'
+
+relationship 'Purchase Order to Vendor'
+	isActive: false
+	fromColumn: 'Purchase Order'.'Vendor Id'
+	toColumn: Vendor.'Vendor Id'
+
+relationship 'Purchase Order to Department'
+	isActive: false
+	fromColumn: 'Purchase Order'.'Department Id'
+	toColumn: Department.'Department Id'
+
+relationship 'Purchase Order to Requester'
+	isActive: false
+	fromColumn: 'Purchase Order'.'Requester Id'
+	toColumn: Employee.'Employee Id'

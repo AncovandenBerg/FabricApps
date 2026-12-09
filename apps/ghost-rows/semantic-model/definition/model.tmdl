@@ -1,0 +1,12 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+ref table Department
+ref table Employee
+ref table Vendor
+ref table 'Purchase Order'
+ref table Invoice
+ref table Approval
+ref table Payment

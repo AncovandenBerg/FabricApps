@@ -1,0 +1,40 @@
+/// Who signed off which invoice, and when.
+/// The link between an invoice and the person who benefited from approving it.
+table Approval
+
+	/// Number of approvals.
+	measure '# Approvals' = COUNTROWS(Approval)
+		formatString: #,##0
+
+	/// Key.
+	column 'Approval Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: approval_id
+
+	/// Foreign key to the invoice.
+	column 'Invoice Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+	/// Foreign key to the approving employee.
+	column 'Approver Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: approver_id
+
+	/// When the approval was recorded.
+	column 'Approved At'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: approved_at
+
+	partition 'Approval partition' = entity
+		mode: directLake
+		source
+			entityName: approval
+			expressionSource: 'DirectLake - Ghost Rows'

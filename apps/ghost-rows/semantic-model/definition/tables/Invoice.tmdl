@@ -1,0 +1,65 @@
+/// The central fact table.
+/// One row per invoice received.
+/// Leading digits across a healthy supplier follow Benford, so a supplier whose digits do not are worth investigating.
+table Invoice
+
+	/// Number of invoices.
+	measure '# Invoices' = COUNTROWS(Invoice)
+		formatString: #,##0
+
+	/// Total invoiced in euro.
+	measure 'Total Invoiced EUR' = SUM(Invoice[Amount EUR])
+		formatString: #,##0.00
+
+	/// Mean invoice value in euro.
+	measure 'Average Invoice EUR' = AVERAGE(Invoice[Amount EUR])
+		formatString: #,##0.00
+
+	/// Largest single invoice in euro.
+	measure 'Largest Invoice EUR' = MAX(Invoice[Amount EUR])
+		formatString: #,##0.00
+
+	/// Key.
+	column 'Invoice Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+	/// Foreign key to the purchase order. Empty when the invoice arrived without one.
+	column 'PO Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: po_id
+
+	/// Foreign key to the supplier.
+	column 'Vendor Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	/// Date on the invoice. December runs high because of year end budget spend.
+	column 'Invoice Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+	/// Invoiced amount in euro.
+	column 'Amount EUR'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: amount_eur
+
+	/// What the invoice says it is for.
+	column Description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: description
+
+	partition 'Invoice partition' = entity
+		mode: directLake
+		source
+			entityName: invoice
+			expressionSource: 'DirectLake - Ghost Rows'

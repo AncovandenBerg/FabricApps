@@ -1,0 +1,14 @@
+# Generator dependencies.
+#
+# No Faker. Names come from lists in ghost_rows/names.py, held in the
+# repository, so a case generated today and the same case generated next year
+# are identical by construction. Faker's generators change between releases,
+# which would have made `the same seed gives the same data` true only for one
+# pinned version, and it would have needed a %pip install inside the Fabric
+# notebook job.
+#
+# numpy's default_rng (PCG64) is stable across versions, so these are ordinary
+# lower bounds.
+numpy>=2.0
+pandas>=2.0
+pytest>=8.0

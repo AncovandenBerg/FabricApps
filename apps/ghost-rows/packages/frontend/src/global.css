@@ -1,0 +1,204 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Bridged tokens - kept in `@theme static` so the CSS vars are always
+   emitted, not tree-shaken when no Tailwind utility consumes them.
+   Required because <VegaVisual> and <DataGrid> read these at runtime via
+   `useCssTheme()` and project them into a JS theme object (Vega's SVG output
+   cannot resolve `var()` references). */
+@theme static {
+  --color-brand: #8a6116; /* bar/area fills, button-like brand surfaces */
+  --color-brand-foreground: #8a6116; /* line/point marks, branded text & emphasis */
+  --color-hover: #e8e3d8; /* row/cell hover surface in DataGrid + visuals */
+}
+
+@theme {
+  /* Color tokens - light theme
+     Usage: bg-*, text-*, border-* (e.g. bg-primary text-primary-foreground)
+     Each token has a -foreground pair for text on that surface. */
+  /* Light theme: the manila file. Paper, ink, and a brass tab.
+     The dark theme below is the one the game is designed for; this is the
+     coherent daylight version of the same folder. */
+  --color-background: #f4f1ea; /* page background, aged paper */
+  --color-foreground: #1a1c1e; /* default text, near-black ink */
+
+  --color-card: #fffdf8; /* card surfaces, a fresher sheet */
+  --color-card-foreground: #1a1c1e;
+
+  --color-popover: #fffdf8;
+  --color-popover-foreground: #1a1c1e;
+
+  --color-primary: #8a6116; /* brass. Darkened for contrast on paper. */
+  --color-primary-foreground: #fffdf8;
+
+  --color-secondary: #e8e3d8; /* secondary actions */
+  --color-secondary-foreground: #1a1c1e;
+
+  --color-muted: #e8e3d8; /* subtle backgrounds, evidence table rules */
+  --color-muted-foreground: #5c5a54; /* subdued text */
+
+  --color-accent: #ded7c6; /* accent highlights */
+  --color-accent-foreground: #1a1c1e;
+
+  --color-destructive: #9e2b22; /* the accusation. Deliberately heavy. */
+  --color-destructive-foreground: #fffdf8;
+
+  --color-border: #d6cfbf; /* default border */
+  --color-input: #d6cfbf; /* input field borders */
+  --color-ring: #8a6116; /* focus rings */
+
+  /* Sharp. Folders, index cards and ledger rules are rectangular, and a
+     rounded corner reads as an app rather than a document. */
+  --radius-none: 0;
+  --radius-sm: 0;
+  --radius-md: 1px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+  --radius-4xl: 6px;
+  --radius-5xl: 8px;
+  --radius-6xl: 10px;
+  --radius-full: 9999px;
+  --radius: 2px;
+
+  /* Spacing - 4px grid; use only these tokens, no interpolation. *-nudge = base − 2px.
+     Usage: p-*, m-*, gap-* (e.g. p-400 gap-300) */
+  --spacing-none: 0;
+  --spacing-100-nudge: 2px;
+  --spacing-100: 4px;
+  --spacing-200-nudge: 6px;
+  --spacing-200: 8px;
+  --spacing-300-nudge: 10px;
+  --spacing-300: 12px;
+  --spacing-400: 16px;
+  --spacing-500: 20px;
+  --spacing-600: 24px;
+  --spacing-700: 28px;
+  --spacing-800: 32px;
+
+  /* Font Sizes - 100-based scale 
+     Usage: text-* (e.g. text-300, text-hero-900) */
+  --text-100: 10px;
+  --text-200: 12px;
+  --text-300: 14px;
+  --text-400: 16px;
+  --text-500: 20px;
+  --text-600: 24px;
+  --text-hero-700: 28px;
+  --text-hero-800: 32px;
+  --text-hero-900: 40px;
+  --text-hero-1000: 68px;
+
+  /* Line Heights - paired with font sizes
+     Usage: leading-* (e.g. leading-300) */
+  --leading-100: 14px;
+  --leading-200: 16px;
+  --leading-300: 20px;
+  --leading-400: 22px;
+  --leading-500: 28px;
+  --leading-600: 32px;
+  --leading-hero-700: 36px;
+  --leading-hero-800: 40px;
+  --leading-hero-900: 52px;
+  --leading-hero-1000: 92px;
+
+  /* Font Weights
+     Usage: font-* (e.g. font-semibold) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Font Families
+     Usage: font-* (e.g. font-heading, font-base) */
+  /* One family, three voices. Condensed reads like a label typed on a file
+     tab, Sans carries the prose, and Mono carries every figure in the ledger.
+     Monospace is not decoration here: invoice amounts and IBANs are compared
+     column by column, and proportional digits make that harder than it needs
+     to be. */
+  --font-heading:
+    'IBM Plex Sans Condensed', 'Segoe UI Semibold',
+    /* headings, file labels */ -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-base:
+    'IBM Plex Sans', 'Segoe UI',
+    /* body text, labels, UI controls */ -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-monospace:
+    'IBM Plex Mono', Consolas, 'Courier New', monospace; /* evidence, ids, code */
+  --font-numeric:
+    'IBM Plex Mono', Consolas,
+    /* amounts, counts, the question budget */ 'Courier New', monospace;
+
+  /* Icon Sizes - 100-based scale
+     Usage: icon-size-* custom utility (e.g. icon-size-200) */
+  --icon-size-100: 12px;
+  --icon-size-200: 16px;
+  --icon-size-300: 20px;
+  --icon-size-400: 24px;
+  --icon-size-500: 28px;
+  --icon-size-600: 32px;
+  --icon-size-700: 48px;
+}
+
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+@layer base {
+  .dark {
+    /* Dark theme: the case room at night. This is the one section 8 asks for
+       and the one the screenshots are taken in. Near-black with a blue cast,
+       bone-coloured text rather than pure white so it reads as paper under a
+       lamp, and brass for anything the player can act on. */
+    --color-background: #0f1113;
+    --color-foreground: #e8e4da; /* bone, not #fff: white glares at night */
+
+    --color-card: #16191c;
+    --color-card-foreground: #e8e4da;
+
+    --color-popover: #16191c;
+    --color-popover-foreground: #e8e4da;
+
+    --color-primary: #c8922a; /* brass */
+    --color-primary-foreground: #16130b;
+
+    --color-secondary: #1d2125;
+    --color-secondary-foreground: #e8e4da;
+
+    --color-muted: #1d2125;
+    --color-muted-foreground: #9aa0a6;
+
+    --color-accent: #2a2f34;
+    --color-accent-foreground: #e8e4da;
+
+    --color-destructive: #b4332c;
+    --color-destructive-foreground: #f6efe6;
+
+    --color-border: #2a2f34;
+    --color-input: #2a2f34;
+    --color-ring: #c8922a;
+
+    --color-brand: #c8922a;
+    --color-brand-foreground: #e0ad48;
+    --color-hover: #2a2f34;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}

@@ -1,0 +1,49 @@
+/// Money actually leaving the municipality, and the account it went to.
+/// Follow this rather than the invoice when asking who was paid.
+table Payment
+
+	/// Number of payments.
+	measure '# Payments' = COUNTROWS(Payment)
+		formatString: #,##0
+
+	/// Total paid out in euro.
+	measure 'Total Paid EUR' = SUM(Payment[Amount EUR])
+		formatString: #,##0.00
+
+	/// Key.
+	column 'Payment Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: payment_id
+
+	/// Foreign key to the invoice.
+	column 'Invoice Id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+	/// Date the payment was made.
+	column 'Paid Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: paid_date
+
+	/// Amount paid in euro.
+	column 'Amount EUR'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: amount_eur
+
+	/// Account the money was paid into. Compare against employee bank accounts.
+	column 'To IBAN'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: to_iban
+
+	partition 'Payment partition' = entity
+		mode: directLake
+		source
+			entityName: payment
+			expressionSource: 'DirectLake - Ghost Rows'

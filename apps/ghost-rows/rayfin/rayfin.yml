@@ -1,0 +1,56 @@
+id: ghost-rows
+name: ghost-rows
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+      externalEntraExchange: true
+    password:
+      enabled: false
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - https://green-glade-5db0594aa0-westeurope.webapp.fabricapps.net
+  data:
+    enabled: true
+    path: packages/data
+    buildCommand: npm run build
+    dialect: mssql
+  staticHosting:
+    enabled: true
+    path: packages/frontend
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+    assetAccess: protected
+    embedded:
+      only: false
+  functions:
+    enabled: true
+    auth:
+      type: application
+    path: packages/functions
+    buildCommand: npm run build
+  storage:
+    enabled: false
+connectors:
+  - name: assistant
+    config: {}
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery
+    type: fabriciqmcp
+  - name: ledger
+    type: fabric-semanticmodel
+    config:
+      workspaceId: f4fb8f64-1315-4a9d-ab37-9b4f1f2dc533
+      itemId: 461ba852-11d6-4e1e-8422-ec54ce393911
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery
