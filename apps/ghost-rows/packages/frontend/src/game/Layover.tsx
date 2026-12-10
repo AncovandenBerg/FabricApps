@@ -43,9 +43,9 @@ export function Layover({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="layover-tab">
-          <span className="font-pixel text-500 uppercase tracking-[0.18em]">
+          <h2 className="font-pixel text-500 uppercase tracking-[0.18em]">
             {title}
-          </span>
+          </h2>
           {onClose && (
             <Button tone="quiet" className="layover-close" onClick={onClose}>
               Put it away

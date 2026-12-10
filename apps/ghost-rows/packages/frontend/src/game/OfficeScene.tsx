@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
+import { look, SKIN } from './people';
+
 /**
  * The investigator's office. An illustrated room drawn in SVG, with pieces
  * that move and objects the player can use:
@@ -41,15 +43,6 @@ export interface Visitor {
   seed: string;
   figure: 'female' | 'male';
   stage: 'walking' | 'sitting' | 'seated' | 'slamming';
-}
-
-const COATS = ['#6a3a3a', '#3a4f6a', '#4a5a3a', '#5a4a6a', '#7a6a3a', '#3a5a5a'];
-const HAIR = ['#2a1a10', '#6a4a2a', '#c8b070', '#1a1a1a', '#8a3a1a'];
-
-function hash(text: string): number {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h;
 }
 
 const BOTTLES = [
@@ -430,7 +423,7 @@ export function OfficeScene({
             <rect x="753" y="450" width="7" height="44" fill="#3a2210" />
             <ellipse cx="668" cy="472" rx="7" ry="22" fill="#8a5a2e" stroke="#3a2210" strokeWidth="2" />
             {/* the hand around the handle */}
-            <path d="M684 604 L760 604 Q776 586 764 562 L682 562 Q670 586 684 604 Z" fill="#d8b090" />
+            <path d="M684 604 L760 604 Q776 586 764 562 L682 562 Q670 586 684 604 Z" fill={SKIN} />
             <path d="M682 562 Q722 548 764 562 Q770 554 758 550 Q722 540 688 550 Q676 554 682 562 Z" fill="#c49a78" />
             {[694, 712, 730, 748].map((x) => (
               <path key={x} d={`M${x} 566 q2 14 0 30`} fill="none" stroke="#a87c5a" strokeWidth="1.6" />
@@ -585,9 +578,7 @@ function Phone({ ringing }: { ringing: boolean }) {
  * the table.
  */
 function Person({ visitor }: { visitor: Visitor }) {
-  const h = hash(visitor.seed);
-  const coat = COATS[h % COATS.length];
-  const hair = HAIR[(h >> 3) % HAIR.length];
+  const { coat, hair } = look(visitor.seed);
   const walking = visitor.stage === 'walking';
   const woman = visitor.figure === 'female';
   const swing = (kind: 'a' | 'b') =>
@@ -607,17 +598,17 @@ function Person({ visitor }: { visitor: Visitor }) {
       </g>
       <g className={armSwing('b')}>
         <rect x="-47" y="-220" width="13" height="96" rx="6" fill={coat} />
-        <circle cx="-40.5" cy="-122" r="7" fill="#d8b090" />
+        <circle cx="-40.5" cy="-122" r="7" fill={SKIN} />
       </g>
       <g className={armSwing('a')}>
         <rect x="34" y="-220" width="13" height="96" rx="6" fill={coat} />
-        <circle cx="40.5" cy="-122" r="7" fill="#d8b090" />
+        <circle cx="40.5" cy="-122" r="7" fill={SKIN} />
       </g>
       <rect x="-34" y="-222" width="68" height="124" rx="8" fill={coat} />
       <rect x="-7" y="-222" width="14" height="52" fill="#e9e1c8" />
       <rect x="-3" y="-218" width="6" height="40" fill="#8a2a1e" />
-      <rect x="-6" y="-232" width="12" height="14" fill="#d8b090" />
-      <circle cx="0" cy="-241" r="17" fill="#d8b090" />
+      <rect x="-6" y="-232" width="12" height="14" fill={SKIN} />
+      <circle cx="0" cy="-241" r="17" fill={SKIN} />
       <path d="M-17 -243 q0 -20 17 -20 q17 0 17 20 q-8 -9 -17 -9 q-9 0 -17 9z" fill={hair} />
       <circle cx="-6" cy="-241" r="2" fill="#2a2218" />
       <circle cx="6" cy="-241" r="2" fill="#2a2218" />
@@ -639,17 +630,17 @@ function Person({ visitor }: { visitor: Visitor }) {
       <rect x="-19" y="-244" width="38" height="58" rx="14" fill={hair} />
       <g className={armSwing('b')}>
         <rect x="-40" y="-204" width="11" height="84" rx="5" fill={coat} />
-        <circle cx="-34.5" cy="-118" r="6" fill="#d8b090" />
+        <circle cx="-34.5" cy="-118" r="6" fill={SKIN} />
       </g>
       <g className={armSwing('a')}>
         <rect x="29" y="-204" width="11" height="84" rx="5" fill={coat} />
-        <circle cx="34.5" cy="-118" r="6" fill="#d8b090" />
+        <circle cx="34.5" cy="-118" r="6" fill={SKIN} />
       </g>
       <rect x="-27" y="-206" width="54" height="62" rx="9" fill={coat} />
       <polygon points="-28,-150 28,-150 38,-66 -38,-66" fill={coat} />
       <rect x="-27" y="-166" width="54" height="5" fill="#1d1a12" opacity="0.5" />
-      <rect x="-5" y="-216" width="10" height="12" fill="#d8b090" />
-      <circle cx="0" cy="-228" r="16" fill="#d8b090" />
+      <rect x="-5" y="-216" width="10" height="12" fill={SKIN} />
+      <circle cx="0" cy="-228" r="16" fill={SKIN} />
       <path d="M-17 -229 q0 -19 17 -19 q17 0 17 19 q-7 -10 -17 -10 q-10 0 -17 10z" fill={hair} />
       <circle cx="-5.5" cy="-228" r="1.9" fill="#2a2218" />
       <circle cx="5.5" cy="-228" r="1.9" fill="#2a2218" />

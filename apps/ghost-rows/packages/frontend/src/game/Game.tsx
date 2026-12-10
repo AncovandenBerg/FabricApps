@@ -107,24 +107,23 @@ export function Game() {
           <OfficeBackdrop />
         )}
 
-        {game.phase === 'loading' && (
+        {/* One overlay for both, so the heading does not remount when the case arrives. */}
+        {(game.phase === 'loading' || game.phase === 'briefing') && (
           <Layover title="Case file">
-            <p role="status" className="text-300">
-              Opening the case file.
-            </p>
-          </Layover>
-        )}
-
-        {game.phase === 'briefing' && (
-          <Layover title="Case file">
-            <CaseFile
-              title={game.title}
-              story={game.story}
-              suspects={game.suspects}
-              onStart={game.startCase}
-              busy={game.busy}
-              canStart={Boolean(game.caseId)}
-            />
+            {game.phase === 'loading' ? (
+              <p role="status" className="text-300">
+                Opening the case file.
+              </p>
+            ) : (
+              <CaseFile
+                title={game.title}
+                story={game.story}
+                suspects={game.suspects}
+                onStart={game.startCase}
+                busy={game.busy}
+                canStart={Boolean(game.caseId)}
+              />
+            )}
           </Layover>
         )}
 
