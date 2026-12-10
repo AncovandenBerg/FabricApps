@@ -26,6 +26,17 @@ export function CaseFile({
 }) {
   return (
     <div className="flex flex-col gap-500">
+      <Panel label="Ministry bulletin">
+        <p className="font-typewriter text-300 leading-400">
+          <span className="font-pixel text-500 uppercase tracking-[0.14em] text-primary">
+            Glory to the Ledger.
+          </span>{' '}
+          The Ministry of Finance reminds all inspectors: one shift, twelve
+          inquiries, one accusation. Numbers are not opinions. Cite your
+          rows. Inspectors who accuse without evidence will be reassigned.
+        </p>
+      </Panel>
+
       <Panel label="Case file">
         <h1 className="font-heading text-hero-700 font-bold leading-hero-700 sm:text-hero-800 sm:leading-hero-800">
           {title || 'Ghost Rows'}
@@ -89,6 +100,12 @@ export function CaseFile({
           </Button>
         </Panel>
       </div>
+    
+      <p className="border-t border-border pt-300 text-200 leading-300 text-muted-foreground">
+        Synthetic data only. Every name, company, bank account and
+        registration number in this ledger is generated. No real person or
+        organisation appears here.
+      </p>
     </div>
   );
 }

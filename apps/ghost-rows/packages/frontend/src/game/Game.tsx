@@ -1,111 +1,95 @@
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { useState } from 'react';
 
 import { useTheme } from '@/hooks/theme.context';
 
-import { Accusation } from './Accusation';
 import { CaseFile } from './CaseFile';
 import { Debrief } from './Debrief';
 import { EvidenceBoard } from './EvidenceBoard';
-import { Interrogation } from './Interrogation';
-import { Budget, Button } from './ui';
-import { QUESTION_BUDGET, useGame } from './useGame';
+import { Interrogation, OfficeBackdrop } from './Interrogation';
+import { Layover } from './Layover';
+import { isMuted, setMuted, thud } from './sound';
+import { isMockMode, useMockGame } from './mockGame';
+import { Button } from './ui';
+import { useGame } from './useGame';
 
-type Room = 'interrogation' | 'board' | 'accusation';
+// Fixed for the life of the page, so the hook order never changes.
+const useGameState = isMockMode ? useMockGame : useGame;
 
-const ROOMS: { id: Room; label: string }[] = [
-  { id: 'interrogation', label: 'Interrogation' },
-  { id: 'board', label: 'Evidence board' },
-  { id: 'accusation', label: 'Accusation' },
-];
+/** What is laid over the office. The notes and the accusation are the office's own. */
+type Panel = 'board';
 
 /**
- * The shell: header, rooms, and the five screens from section 8.
+ * The shell: header, the office, and the screens from section 8.
  *
- * Rooms are local state rather than routes. The game is one continuous
+ * The evidence board and the accusation are laid over the office rather than
+ * being pages. That state is local rather than a route. The game is one continuous
  * session with a budget that can only go down, and a browser back button that
  * appeared to undo a spent question would be a lie about what the server did.
  */
 export function Game() {
-  const game = useGame();
+  const game = useGameState();
   const { isDark, toggleTheme } = useTheme();
-  const [room, setRoom] = useState<Room>('interrogation');
+  const [muted, setMutedState] = useState(isMuted);
+  const [panel, setPanel] = useState<Panel | null>(null);
   // Reading the case file back after the verdict. Every screen below is gated
   // on `game.phase`, and the phase stays `debrief` for good once judged, so
-  // this needs its own flag: without it "Read back the case file" sets a room
-  // that nothing renders, which is exactly the bug it fixes.
+  // this needs its own flag: without it "Read back the case file" changes
+  // state that nothing renders, which is exactly the bug it fixes.
   const [review, setReview] = useState(false);
 
   const playing = game.phase === 'playing';
   const reviewing = game.phase === 'debrief' && review;
-  // The case is closed, so there is nothing to accuse.
-  const rooms = reviewing
-    ? ROOMS.filter((entry) => entry.id !== 'accusation')
-    : ROOMS;
-
-  const pinnedCount = game.cards.length;
+  // The office is always on screen. The case file and the verdict are laid
+  // over it, and once judged it stays behind the verdict, read only.
+  const judged = game.phase === 'debrief';
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="flex w-full flex-wrap items-center justify-between gap-300 px-400 py-300 lg:px-800">
-          <p className="font-heading text-300 font-bold uppercase tracking-[0.2em] text-primary">
-            Ghost Rows
-          </p>
-          <div className="flex items-center gap-400">
-            {game.phase === 'playing' && (
-              <Budget left={game.questionsLeft} total={QUESTION_BUDGET} />
-            )}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Use the light theme' : 'Use the dark theme'}
-              className="rounded-lg border border-border p-200 text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {isDark ? (
-                <Sun className="icon-size-200" aria-hidden="true" />
-              ) : (
-                <Moon className="icon-size-200" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
+    <div
+      className="bg-background text-foreground min-h-screen md:flex md:h-screen md:flex-col md:overflow-hidden"
+    >
+      {/* No header band: it covered the wall. The two switches float in the corner. */}
+      <div className="fixed right-300 top-300 z-[60] flex items-center gap-200">
+        <button
+          type="button"
+          onClick={() => {
+            setMuted(!muted);
+            setMutedState(!muted);
+            if (muted) thud();
+          }}
+          aria-label={muted ? 'Turn the booth sounds on' : 'Mute the booth sounds'}
+          className="rounded-lg border border-border bg-card/80 p-200 text-muted-foreground backdrop-blur hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {muted ? (
+            <VolumeX className="icon-size-200" aria-hidden="true" />
+          ) : (
+            <Volume2 className="icon-size-200" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Use the light theme' : 'Use the dark theme'}
+          className="rounded-lg border border-border bg-card/80 p-200 text-muted-foreground backdrop-blur hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {isDark ? (
+            <Sun className="icon-size-200" aria-hidden="true" />
+          ) : (
+            <Moon className="icon-size-200" aria-hidden="true" />
+          )}
+        </button>
+      </div>
 
-        {(playing || reviewing) && (
-          <nav
-            aria-label="Case rooms"
-            className="flex w-full gap-100 overflow-x-auto px-400 lg:px-800"
-          >
-            {rooms.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setRoom(entry.id)}
-                aria-current={room === entry.id ? 'page' : undefined}
-                className={
-                  'whitespace-nowrap border-b-2 px-300 py-300 font-heading text-200 font-semibold uppercase tracking-[0.14em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring '
-                  + (room === entry.id
-                    ? 'border-primary text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground')
-                }
-              >
-                {entry.label}
-                {entry.id === 'board' && pinnedCount > 0 && (
-                  <span className="ml-200 font-numeric tabular-nums text-primary">
-                    {pinnedCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </nav>
-        )}
-      </header>
-
-      <main className="w-full px-400 py-600 lg:px-800">
+      <main
+        className="w-full px-400 pb-400 pt-[3.5rem] md:relative md:min-h-0 md:flex-1 md:p-0"
+      >
         {game.error && (
           <div
             role="alert"
-            className="mb-500 flex items-start justify-between gap-300 border border-destructive bg-card p-400"
+            className={
+              'mb-500 flex items-start justify-between gap-300 border border-destructive bg-card p-400 '
+              + 'md:absolute md:left-0 md:right-[7rem] md:top-0 md:z-[60] md:mb-0'
+            }
           >
             <p className="text-300 leading-400">{game.error}</p>
             <button
@@ -119,25 +103,36 @@ export function Game() {
           </div>
         )}
 
+        {(game.phase === 'loading' || game.phase === 'briefing') && (
+          <OfficeBackdrop />
+        )}
+
         {game.phase === 'loading' && (
-          <p role="status" className="text-300 text-muted-foreground">
-            Opening the case file.
-          </p>
+          <Layover title="Case file">
+            <p role="status" className="text-300">
+              Opening the case file.
+            </p>
+          </Layover>
         )}
 
         {game.phase === 'briefing' && (
-          <CaseFile
-            title={game.title}
-            story={game.story}
-            suspects={game.suspects}
-            onStart={game.startCase}
-            busy={game.busy}
-            canStart={Boolean(game.caseId)}
-          />
+          <Layover title="Case file">
+            <CaseFile
+              title={game.title}
+              story={game.story}
+              suspects={game.suspects}
+              onStart={game.startCase}
+              busy={game.busy}
+              canStart={Boolean(game.caseId)}
+            />
+          </Layover>
         )}
 
         {reviewing && (
-          <div className="mb-500 flex flex-wrap items-center justify-between gap-300 border border-border bg-card p-400">
+          <div className={
+              'mb-500 flex flex-wrap items-center justify-between gap-300 border border-border bg-card p-400 '
+              + 'md:absolute md:inset-x-0 md:bottom-0 md:z-40 md:mb-0'
+            }>
             <p className="text-300 leading-400 text-muted-foreground">
               The case is closed. This is your case file, read only.
             </p>
@@ -149,7 +144,7 @@ export function Game() {
                 disabled={game.busy}
                 onClick={async () => {
                   setReview(false);
-                  setRoom('interrogation');
+                  setPanel(null);
                   await game.retry();
                 }}
               >
@@ -159,7 +154,7 @@ export function Game() {
           </div>
         )}
 
-        {(playing || reviewing) && room === 'interrogation' && (
+        {(playing || judged) && (
           <Interrogation
             turns={game.turns}
             cards={game.cards}
@@ -168,56 +163,47 @@ export function Game() {
             onAsk={game.ask}
             onConsult={game.consult}
             onPin={game.pin}
-            readOnly={reviewing}
-          />
-        )}
-
-        {(playing || reviewing) && room === 'board' && (
-          <EvidenceBoard
-            cards={game.cards}
-            links={game.links}
-            turns={game.turns}
-            busy={game.busy}
-            onUnpin={game.unpin}
-            onConnect={game.connect}
-            onDisconnect={game.disconnect}
-            readOnly={reviewing}
-          />
-        )}
-
-        {playing && room === 'accusation' && (
-          <Accusation
+            onOpenBoard={judged && !review ? undefined : () => setPanel('board')}
             suspects={game.suspects}
-            busy={game.busy}
             onAccuse={game.accuse}
+            readOnly={judged}
           />
         )}
 
-        {game.phase === 'debrief' && !review && game.verdict && (
-          <Debrief
-            verdict={game.verdict}
-            turns={game.turns}
-            busy={game.busy}
-            onRetry={async () => {
-              setReview(false);
-              setRoom('interrogation');
-              await game.retry();
-            }}
-            onReview={() => {
-              setReview(true);
-              setRoom('interrogation');
-            }}
-          />
+        {(playing || reviewing) && panel === 'board' && (
+          <Layover title="Evidence board" onClose={() => setPanel(null)}>
+            <EvidenceBoard
+              cards={game.cards}
+              links={game.links}
+              turns={game.turns}
+              busy={game.busy}
+              onUnpin={game.unpin}
+              onConnect={game.connect}
+              onDisconnect={game.disconnect}
+              readOnly={reviewing}
+            />
+          </Layover>
+        )}
+
+        {judged && !review && game.verdict && (
+          <Layover title="Final report">
+            <Debrief
+              verdict={game.verdict}
+              turns={game.turns}
+              busy={game.busy}
+              onRetry={async () => {
+                setReview(false);
+                setPanel(null);
+                await game.retry();
+              }}
+              onReview={() => {
+                setReview(true);
+                setPanel(null);
+              }}
+            />
+          </Layover>
         )}
       </main>
-
-      <footer className="w-full px-400 pb-600 lg:px-800">
-        <p className="border-t border-border pt-300 text-200 leading-300 text-muted-foreground">
-          Synthetic data only. Every name, company, bank account and
-          registration number in this ledger is generated. No real person or
-          organisation appears here.
-        </p>
-      </footer>
     </div>
   );
 }

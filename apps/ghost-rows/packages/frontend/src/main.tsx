@@ -8,12 +8,18 @@
 import { createRoot } from 'react-dom/client';
 
 import { Root } from './Root';
+import { MockRoot } from './MockRoot';
+import { isMockMode } from './game/mockGame';
 import { bootstrapAuth } from './services/rayfin-auth.service';
 
 import './global.css';
 
-const rayfinAuthService = await bootstrapAuth();
-
-createRoot(document.getElementById('root')!).render(
-  <Root rayfinAuthService={rayfinAuthService} />
-);
+if (isMockMode) {
+  // Dev-only `?mock=1`: no sign-in, no backend, canned answers.
+  createRoot(document.getElementById('root')!).render(<MockRoot />);
+} else {
+  const rayfinAuthService = await bootstrapAuth();
+  createRoot(document.getElementById('root')!).render(
+    <Root rayfinAuthService={rayfinAuthService} />
+  );
+}

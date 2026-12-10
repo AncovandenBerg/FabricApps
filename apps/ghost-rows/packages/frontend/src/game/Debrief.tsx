@@ -1,5 +1,8 @@
+import { useEffect } from 'react';
+
 import { METHODS } from './methods';
-import { Button, Panel } from './ui';
+import { buzz, thud } from './sound';
+import { Button, Panel, Stamp } from './ui';
 import { QUESTION_BUDGET } from './useGame';
 import type { Turn, Verdict } from './useGame';
 
@@ -55,6 +58,11 @@ export function Debrief({
   onRetry: () => void;
   busy?: boolean;
 }) {
+  useEffect(() => {
+    if (verdict.correct) thud();
+    else buzz();
+  }, [verdict.correct]);
+
   const used = new Set(turns.map((turn) => turn.templateId));
   const opened = LINES.filter((line) =>
     line.templates.some((template) => used.has(template))
@@ -70,6 +78,13 @@ export function Debrief({
     <div className="grid gap-500 xl:grid-cols-2">
     <div className="flex flex-col gap-500">
       <Panel label="Verdict">
+        <div className="absolute right-400 top-600">
+          {verdict.correct ? (
+            <Stamp tone="ok">Case closed</Stamp>
+          ) : (
+            <Stamp tone="no">Denied</Stamp>
+          )}
+        </div>
         <h1
           className={
             'font-heading text-hero-700 font-bold leading-hero-700 sm:text-hero-800 sm:leading-hero-800 '

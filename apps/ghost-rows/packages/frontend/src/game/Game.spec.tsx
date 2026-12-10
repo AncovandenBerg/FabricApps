@@ -84,6 +84,11 @@ vi.mock('@/hooks/theme.context', () => ({
 
 const { Game } = await import('./Game');
 
+/** Answers are sheets of paper on the desk. Reading one means opening it. */
+function openSheet() {
+  fireEvent.click(screen.getAllByRole('button', { name: /open sheet/i })[0]);
+}
+
 function click(name: RegExp) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
@@ -107,6 +112,7 @@ describe('reading the case file back after the verdict', () => {
     expect(screen.queryByText('How we know')).not.toBeInTheDocument();
 
     click(/read back the case file/i);
+    openSheet();
 
     // This is the assertion the bug would have failed: the button has to
     // produce the transcript, not merely change a variable.
@@ -185,6 +191,7 @@ describe('the rooms while the case is still open', () => {
 
   it('still lets a playing session ask, pin and accuse', () => {
     render(<Game />);
+    openSheet();
 
     expect(screen.getByLabelText(/ask the ledger/i)).toBeInTheDocument();
     expect(
@@ -259,6 +266,7 @@ describe('the analyst move', () => {
       }),
     ];
     render(<Game />);
+    openSheet();
 
     expect(screen.getByText('Analyst')).toBeInTheDocument();
     expect(screen.getByText(/EVALUATE UNION/)).toBeInTheDocument();
@@ -268,6 +276,7 @@ describe('the analyst move', () => {
   it('says so when the query text is no longer known', () => {
     state.turns = [turn({ mode: 'analyst', templateId: 'vendor_vs_peers' })];
     render(<Game />);
+    openSheet();
     expect(screen.getByText(/shown when the answer first arrives/i)).toBeInTheDocument();
   });
 });

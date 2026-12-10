@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 import { AutoChart } from './charts';
 import { LinkMap } from './LinkMap';
-import { Button, Panel } from './ui';
+import { buzz, thud } from './sound';
+import { Button, Citation, Panel } from './ui';
 import type { Card, Link, Turn } from './useGame';
 
 /**
@@ -44,6 +45,7 @@ export function EvidenceBoard({
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [label, setLabel] = useState('');
+  const [citation, setCitation] = useState<string | null>(null);
 
   const canConnect =
     from !== '' && to !== '' && from !== to && label.trim().length > 0;
@@ -108,6 +110,12 @@ export function EvidenceBoard({
         )}
       </Panel>
 
+      {!readOnly && citation !== null && (
+        <Citation title="Duplicate filing" onDismiss={() => setCitation(null)}>
+          {citation}
+        </Citation>
+      )}
+
       {!readOnly && (
       <Panel label="Connect two cards">
         {cards.length < 2 ? (
@@ -149,6 +157,20 @@ export function EvidenceBoard({
             <Button
               disabled={busy || !canConnect}
               onClick={() => {
+                const dup = links.some(
+                  (link) =>
+                    (link.fromCardId === from && link.toCardId === to) ||
+                    (link.fromCardId === to && link.toCardId === from)
+                );
+                if (dup) {
+                  buzz();
+                  setCitation(
+                    'These two cards are already connected. Remove the old line first if the reason has changed.'
+                  );
+                  return;
+                }
+                setCitation(null);
+                thud();
                 onConnect(from, to, label.trim());
                 setLabel('');
                 setFrom('');
