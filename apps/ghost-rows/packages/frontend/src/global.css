@@ -153,10 +153,10 @@
        and the one the screenshots are taken in. Near-black with a blue cast,
        bone-coloured text rather than pure white so it reads as paper under a
        lamp, and brass for anything the player can act on. */
-    --color-background: #0f1113;
+    --color-background: #14160f; /* the booth desk: olive-black */
     --color-foreground: #e8e4da; /* bone, not #fff: white glares at night */
 
-    --color-card: #16191c;
+    --color-card: #1c1f16;
     --color-card-foreground: #e8e4da;
 
     --color-popover: #16191c;
@@ -201,4 +201,1132 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Ministry of Admission layer: the case file as a booth desk.
+   Inspired by the inspection booth of Papers, Please: paperwork on a desk,
+   rubber stamps, highlighted discrepancies. Purely presentational.
+   ------------------------------------------------------------------------- */
+:root {
+  --stamp-ok: #2f8a3c;
+  --stamp-no: #b4332c;
+  --flag: #e0ad48;
+}
+
+.font-typewriter {
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.font-pixel {
+  font-family: 'VT323', 'Courier New', monospace;
+}
+
+/* Desk texture and a faint CRT scanline, dark theme only. */
+.dark body {
+  background-image:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%, #22261a 0%, transparent 70%);
+}
+
+/* Paperwork: a sheet lying on the desk, each one a hair off true. */
+.paper {
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 8px 18px rgb(0 0 0 / 0.25);
+}
+.paper:nth-of-type(odd) {
+  transform: rotate(-0.12deg);
+}
+.paper:nth-of-type(even) {
+  transform: rotate(0.1deg);
+}
+
+/* Rubber stamp. */
+.stamp {
+  display: inline-block;
+  border: 3px double currentColor;
+  padding: 2px 12px;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  mix-blend-mode: normal;
+  opacity: 0.9;
+  transform: rotate(-7deg);
+  user-select: none;
+  pointer-events: none;
+}
+.stamp-ok {
+  color: var(--stamp-ok);
+}
+.stamp-no {
+  color: var(--stamp-no);
+}
+.stamp-sm {
+  font-size: 18px;
+  border-width: 2px;
+  padding: 1px 8px;
+}
+.stamp-thud {
+  animation: stamp-thud 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes stamp-thud {
+  0% {
+    transform: scale(2.6) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.94) rotate(-7deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-7deg);
+    opacity: 0.9;
+  }
+}
+
+/* A spent question: the tick drops out like a used ticket. */
+.tick-spent {
+  animation: tick-drop 420ms ease-in both;
+}
+@keyframes tick-drop {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(2px);
+    opacity: 0.5;
+  }
+}
+
+/* Discrepancy flag, as when you click two mismatched fields in the booth. */
+.flagged {
+  background: rgb(224 173 72 / 0.28);
+  outline: 2px solid var(--flag);
+  outline-offset: -2px;
+}
+
+/* Citation slip, printed when you get it wrong. */
+.citation {
+  animation: citation-print 700ms steps(8, end) both;
+  transform-origin: top;
+}
+@keyframes citation-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-thud,
+  .tick-spent,
+  .citation {
+    animation: none;
+  }
+  .paper:nth-of-type(odd),
+  .paper:nth-of-type(even) {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The office. An illustrated room whose pieces move, filling the screen.
+   ------------------------------------------------------------------------- */
+.office {
+  position: relative;
+  overflow: hidden;
+  background: #2c2619;
+  /* Size queries, so the stage below can cover the room like
+     `object-fit: cover` and still hold overlays in the right place. */
+  container-type: size;
+}
+/* The scene and everything laid over it share this box, which keeps the
+   drawing's proportions and always covers the room. */
+.office-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * 1.7857));
+  aspect-ratio: 1000 / 560;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+/* Scanlines and a vignette over the whole room. */
+.office::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 60% 45%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+}
+
+.office-hot {
+  cursor: pointer;
+  outline: none;
+}
+.office-hot:hover,
+.office-hot:focus-visible {
+  filter: brightness(1.3) drop-shadow(0 0 7px var(--flag));
+}
+.office-hint {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  fill: var(--flag);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
+.office-hot:hover .office-hint,
+.office-hot:focus-visible .office-hint {
+  opacity: 1;
+}
+
+/* Sheets of paper on the desk. */
+.office-sheet {
+  cursor: pointer;
+  outline: none;
+}
+.sheet-lift {
+  transition: transform 150ms;
+}
+.office-sheet:hover .sheet-lift,
+.office-sheet:focus-visible .sheet-lift {
+  transform: translateY(-7px);
+  filter: drop-shadow(0 0 4px var(--flag));
+}
+/* A new answer drops onto the desk. */
+.sheet-new {
+  animation: sheet-drop 650ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes sheet-drop {
+  from { transform: translateY(-110px) rotate(-14deg); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: translateY(0) rotate(0); opacity: 1; }
+}
+
+.office-fan {
+  animation: office-spin 0.7s linear infinite;
+  transform-origin: 945px 140px;
+}
+@keyframes office-spin {
+  to { transform: rotate(360deg); }
+}
+.office-cloud {
+  animation: office-drift 38s linear infinite alternate;
+}
+.office-cloud-b {
+  animation-duration: 55s;
+  animation-direction: alternate-reverse;
+}
+@keyframes office-drift {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(120px); }
+}
+.office-shaft {
+  animation: office-breathe 7s ease-in-out infinite;
+}
+.office-lamp {
+  animation: office-breathe 3.2s ease-in-out infinite;
+}
+@keyframes office-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.office-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: office-flicker 0.16s ease-in-out infinite alternate;
+}
+@keyframes office-flicker {
+  from { transform: scale(1, 1) skewX(-4deg); }
+  to { transform: scale(0.85, 1.12) skewX(5deg); }
+}
+.office-second {
+  transform-origin: 332px 72px;
+  animation: office-tick 60s steps(60) infinite;
+}
+@keyframes office-tick {
+  to { transform: rotate(360deg); }
+}
+.office-moth {
+  transform-origin: 706px 52px;
+  animation: office-spin 2.4s linear infinite;
+}
+.office-dust {
+  animation: office-float 9s ease-in-out infinite;
+}
+@keyframes office-float {
+  0%, 100% { transform: translate(0, 0); opacity: 0.2; }
+  50% { transform: translate(14px, -22px); opacity: 0.8; }
+}
+/* The telephone sits still until the analyst can be rung, then it shakes. */
+.office-phone {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.office-phone-ring {
+  animation: office-ring 3.5s ease-in-out infinite;
+}
+@keyframes office-ring {
+  0%, 60%, 100% { transform: rotate(0); }
+  64%, 72%, 80% { transform: rotate(-3deg); }
+  68%, 76%, 84% { transform: rotate(3deg); }
+}
+/* Hover: the door opens a crack, drawers slide out. */
+.office-door-open {
+  transition: opacity 200ms;
+}
+.office-hot:hover .office-door-open,
+.office-hot:focus-visible .office-door-open {
+  opacity: 0.35;
+}
+.office-drawer {
+  transition: transform 200ms;
+}
+.office-hot:hover .office-drawer-1,
+.office-hot:focus-visible .office-drawer-1 {
+  transform: translateX(-14px);
+}
+.office-hot:hover .office-drawer-2,
+.office-hot:focus-visible .office-drawer-2 {
+  transform: translateX(-8px);
+}
+
+/* The blackboard text sits exactly on the frame drawn in the scene:
+   x 394..728, y 32..268 of a 1000 x 560 room. Sizes are container units of
+   the stage, so the chalk scales with the room. */
+.blackboard-slot {
+  position: absolute;
+  left: 39.4%;
+  top: 5.71%;
+  width: 29.4%;
+  height: 42.14%;
+  overflow: hidden;
+  z-index: 1;
+  transition: opacity 400ms;
+}
+/* Someone is sitting in front of the board. */
+.blackboard-slot.is-covered {
+  opacity: 0.12;
+}
+.blackboard {
+  height: 100%;
+  padding: 1.1cqw 1.4cqw;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: max(10px, 1.05cqw);
+  line-height: 1.3;
+  color: #e8e4da;
+}
+.chalk-title {
+  margin-top: 0.7cqw;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: max(13px, 1.6cqw);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e0ad48;
+}
+.chalk-title:first-child {
+  margin-top: 0;
+}
+.chalk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6cqw;
+  margin-top: 0.2cqw;
+}
+.chalk-stats dd {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: max(16px, 2.3cqw);
+  line-height: 1;
+}
+.chalk-stats dt {
+  opacity: 0.7;
+}
+.chalk-areas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 1cqw;
+}
+.chalk-done {
+  color: #8fd19a;
+}
+.chalk-todo {
+  opacity: 0.6;
+}
+.chalk-q {
+  opacity: 0.7;
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chalk-a {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The suspect, walking in from the door to the chair. The base transform is
+   the chair, so with motion switched off they are simply already there. */
+.suspect-walking {
+  transform: translate(700px, 396px);
+  animation: suspect-walk 1.5s linear both;
+}
+@keyframes suspect-walk {
+  from { transform: translate(798px, 396px); }
+  to { transform: translate(700px, 396px); }
+}
+.suspect-bob {
+  animation: suspect-bob 0.33s ease-in-out infinite alternate;
+}
+@keyframes suspect-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+.suspect-leg,
+.suspect-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.suspect-leg-a {
+  animation: suspect-swing 0.33s ease-in-out infinite alternate;
+}
+.suspect-leg-b {
+  animation: suspect-swing 0.33s ease-in-out infinite alternate-reverse;
+}
+@keyframes suspect-swing {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+/* From beside the chair, with legs still, down and across onto the seat. */
+.suspect-sit-in {
+  animation: suspect-sit-in 480ms ease-in-out both;
+}
+@keyframes suspect-sit-in {
+  from { transform: translate(85px, calc(-1 * var(--drop, 74px))); }
+  to { transform: translate(0, 0); }
+}
+/* The door light comes on while someone is coming through it. */
+.door-ajar .office-door-open {
+  opacity: 0.7;
+}
+
+/* Slamming the table. */
+.fist-slam {
+  transform-origin: 722px 640px;
+  animation: fist-slam 1.4s ease-in both;
+}
+/* The hammer is raised, closer to the viewer so larger, then comes down to the
+   desk and settles flat. 0.5s is the moment of impact; everything else keys
+   off it. */
+@keyframes fist-slam {
+  0% { transform: translateY(90px) scale(0.85); }
+  32% { transform: translateY(-80px) scale(1.2) rotate(-7deg); }
+  36% { transform: translateY(0) scale(1) rotate(0); }
+  78% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(100px) scale(0.85); }
+}
+.fist-shadow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: fist-shadow 1.4s ease-in both;
+}
+@keyframes fist-shadow {
+  0% { opacity: 0; transform: scale(0.4); }
+  32% { opacity: 0.15; transform: scale(1.5); }
+  36% { opacity: 0.45; transform: scale(1); }
+  78% { opacity: 0.45; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+.slam-bubble {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bubble-pop 0.3s 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes bubble-pop {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.office-stage.slamming {
+  animation: office-shake 0.5s 0.5s linear both;
+}
+@keyframes office-shake {
+  0% { translate: 0 0; }
+  15% { translate: -9px 6px; }
+  30% { translate: 8px -5px; }
+  45% { translate: -6px 4px; }
+  60% { translate: 5px -3px; }
+  80% { translate: -2px 1px; }
+  100% { translate: 0 0; }
+}
+.slamming .sheet-lift {
+  animation: sheet-jump 0.4s 0.5s ease-out both;
+}
+@keyframes sheet-jump {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-16px); }
+  100% { transform: translateY(0); }
+}
+
+/* The suspect cards at the door, and the method choices on the pad. */
+.suspect-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  text-align: left;
+  background: #fbf5e4;
+  border: 2px solid #cdbf99;
+}
+.suspect-card:hover {
+  border-color: #8a2a1e;
+}
+.suspect-card[aria-pressed='true'] {
+  border-color: #8a2a1e;
+  background: #f4dcc6;
+  box-shadow: inset 0 0 0 1px #8a2a1e;
+}
+.suspect-card:focus-visible {
+  outline: 2px solid #8a2a1e;
+  outline-offset: 2px;
+}
+.notepad-radio {
+  display: flex;
+  gap: 10px;
+  padding: 8px 4px;
+  cursor: pointer;
+  border-bottom: 1px solid rgb(74 31 18 / 0.18);
+}
+.notepad-radio:hover {
+  background: rgb(224 173 72 / 0.35);
+}
+
+/* The spiral notepad: the one interface for asking. Cream paper in both
+   themes, because it is paper. */
+.notepad {
+  position: relative;
+  height: 100%;
+  padding-top: 10px;
+  color: #4a1f12;
+}
+.notepad-rings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  z-index: 1;
+  background: repeating-linear-gradient(90deg, transparent 0 5px, #1d1a12 5px 8px, transparent 8px 12px);
+}
+.notepad-close {
+  position: absolute;
+  top: 28px;
+  right: 14px;
+  z-index: 2;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a2a1e;
+  text-decoration: underline;
+}
+.notepad-close:hover {
+  color: #4a1f12;
+}
+.notepad-sheet {
+  height: 100%;
+  overflow-y: auto;
+  padding: 28px 18px 18px;
+  background: #f1e8cf;
+  border: 3px solid #1d1a12;
+  border-bottom: 0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.notepad-title {
+  display: block;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a2a1e;
+}
+.notepad-line {
+  display: block;
+  width: 100%;
+  padding: 9px 4px;
+  text-align: center;
+  font-family: 'Special Elite', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.25;
+  color: #4a1f12;
+  border-bottom: 1px solid rgb(74 31 18 / 0.18);
+}
+button.notepad-line:hover:not(:disabled) {
+  background: rgb(224 173 72 / 0.35);
+}
+button.notepad-line:focus-visible {
+  outline: 2px solid #8a2a1e;
+  outline-offset: -2px;
+}
+button.notepad-line:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.notepad-input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  resize: vertical;
+  font-size: 15px;
+  color: #2a1208;
+  background: rgb(255 255 255 / 0.45);
+  border: 1px solid rgb(74 31 18 / 0.4);
+}
+.notepad-input::placeholder {
+  color: rgb(74 31 18 / 0.55);
+}
+.notepad-input:focus-visible {
+  outline: 2px solid #8a2a1e;
+}
+.notepad-quiet {
+  color: #4a1f12;
+  border-color: rgb(74 31 18 / 0.5);
+}
+.notepad-quiet:hover:not(:disabled) {
+  background: rgb(224 173 72 / 0.35);
+}
+
+/* Reading a sheet: it comes off the desk and fills the middle of the screen. */
+.sheet-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.62);
+}
+.sheet-paper {
+  width: min(100%, 880px);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+/* The evidence board and the accusation, laid over the office. */
+.layover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.62);
+}
+.layover {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1180px);
+  max-height: 94vh;
+  border: 4px solid #1d1a12;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.6);
+  animation: slide-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.layover-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #1d1a12;
+  color: #e0ad48;
+}
+.layover-close {
+  color: #e8e4da;
+  border-color: rgb(232 228 218 / 0.4);
+}
+.layover-close:hover:not(:disabled) {
+  background: rgb(232 228 218 / 0.12);
+}
+.layover-body {
+  overflow-y: auto;
+  padding: 20px;
+}
+/* Everything inside a layover is paper: the manila palette, typewriter type,
+   and no tilt or shadow on the nested panels. */
+.paper-theme {
+  --color-background: #f1e8cf;
+  --color-foreground: #2a1208;
+  --color-card: #fbf5e4;
+  --color-card-foreground: #2a1208;
+  --color-popover: #fbf5e4;
+  --color-popover-foreground: #2a1208;
+  --color-primary: #8a6116;
+  --color-primary-foreground: #fffdf8;
+  --color-secondary: #e8dfc2;
+  --color-secondary-foreground: #2a1208;
+  --color-muted: #e8dfc2;
+  --color-muted-foreground: #6b4a3a;
+  --color-accent: #e6d9b4;
+  --color-accent-foreground: #2a1208;
+  --color-destructive: #9e2b22;
+  --color-destructive-foreground: #fffdf8;
+  --color-border: #cdbf99;
+  --color-input: #cdbf99;
+  --color-ring: #8a2a1e;
+  background: #f1e8cf;
+  color: #2a1208;
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.paper-theme .paper {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* A new answer slides in. */
+.slide-in {
+  animation: slide-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes slide-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .office *,
+  .slide-in {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Things on the desk: the dossier, the corkboard and the report. All of them
+   sit inside a layover, so they use the paper palette directly.
+   ------------------------------------------------------------------------- */
+
+/* The dossier: a manila folder, a sticky note of rules and a row of ID cards. */
+.folder {
+  position: relative;
+  padding: 28px 28px 24px;
+  background: #e3cd94;
+  border: 1px solid #b89c5c;
+  border-top: 14px solid #d3b872;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.25);
+}
+.folder::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 24px;
+  width: 120px;
+  height: 14px;
+  background: #d3b872;
+  border-radius: 6px 6px 0 0;
+}
+.folder-stamp {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+}
+.folder-kicker {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b4a3a;
+}
+.folder-title {
+  margin-top: 8px;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.15;
+  color: #2a1208;
+}
+.folder-story {
+  margin-top: 16px;
+  white-space: pre-line;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #2a1208;
+}
+.memo {
+  position: relative;
+  align-self: start;
+  padding: 26px 22px 22px;
+  background: #f6e27a;
+  box-shadow: 3px 6px 12px rgb(0 0 0 / 0.3);
+  transform: rotate(1.4deg);
+}
+.memo-pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #b4332c 60%, #7a1d17);
+  box-shadow: 0 3px 4px rgb(0 0 0 / 0.4);
+}
+.memo-title {
+  margin-bottom: 10px;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 26px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a2a1e;
+}
+.id-cards {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.id-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 22px 10px 10px;
+  background: #fbf5e4;
+  border: 1px solid #cdbf99;
+  box-shadow: 2px 4px 8px rgb(0 0 0 / 0.25);
+}
+.id-card:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+.id-card:nth-child(even) {
+  transform: rotate(1deg);
+}
+.id-clip {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 34px;
+  height: 14px;
+  transform: translateX(-50%);
+  border: 3px solid #8a8a8a;
+  border-radius: 7px;
+  background: transparent;
+}
+.id-photo {
+  height: 118px;
+  margin-bottom: 8px;
+  border: 2px solid #2a1208;
+  overflow: hidden;
+}
+.id-name {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2a1208;
+}
+.id-meta {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 12px;
+  color: #6b4a3a;
+}
+
+/* The corkboard. */
+.cork-bar {
+  min-height: 24px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #4a1f12;
+}
+.cork-label {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a2a1e;
+}
+.cork-input {
+  padding: 8px;
+  font-size: 15px;
+  color: #2a1208;
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(74 31 18 / 0.4);
+}
+.cork-input:focus-visible {
+  outline: 2px solid #8a2a1e;
+}
+.cork-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 10px solid #5a3a1f;
+  box-shadow: inset 0 0 22px rgb(0 0 0 / 0.55);
+  background: #b88a52;
+}
+.cork {
+  position: relative;
+  background-color: #b88a52;
+  background-image:
+    radial-gradient(#9a6c3a 1.2px, transparent 1.7px),
+    radial-gradient(#d8ac70 1px, transparent 1.5px),
+    radial-gradient(#8a5c30 0.9px, transparent 1.3px);
+  background-size: 14px 14px, 23px 23px, 31px 31px;
+  background-position: 0 0, 7px 9px, 15px 4px;
+}
+.cork-note {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  max-width: 340px;
+  padding: 16px 20px;
+  transform: translate(-50%, -50%) rotate(-1.5deg);
+  background: #f6e27a;
+  box-shadow: 3px 6px 12px rgb(0 0 0 / 0.3);
+  color: #2a1208;
+}
+.cork-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 12px 10px;
+  background: #fbf5e4;
+  box-shadow: 2px 5px 9px rgb(0 0 0 / 0.4);
+  color: #2a1208;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.cork-card:nth-of-type(odd) {
+  rotate: -1.1deg;
+}
+.cork-card:nth-of-type(even) {
+  rotate: 0.9deg;
+}
+.cork-card:active {
+  cursor: grabbing;
+  z-index: 5;
+}
+.cork-card:focus-visible {
+  outline: 3px solid #8a2a1e;
+  outline-offset: 2px;
+}
+.cork-pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #b4332c 60%, #7a1d17);
+  box-shadow: 0 3px 4px rgb(0 0 0 / 0.45);
+  z-index: 3;
+}
+button.cork-pin {
+  cursor: pointer;
+}
+button.cork-pin:hover,
+button.cork-pin:focus-visible,
+.cork-card.is-tied .cork-pin {
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.75), 0 3px 4px rgb(0 0 0 / 0.45);
+  outline: none;
+}
+/* Two or more strings: where the findings meet. */
+.cork-card.is-hub .cork-pin {
+  box-shadow: 0 0 0 4px rgb(224 173 72 / 0.85), 0 0 16px 8px rgb(224 173 72 / 0.6);
+}
+.cork-remove {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: #4a1f12;
+  border-color: rgb(74 31 18 / 0.4);
+}
+.cork-strings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.35));
+}
+.cork-tag {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 230px;
+  padding: 2px 8px;
+  transform: translate(-50%, -50%);
+  background: #f1e8cf;
+  border: 1px solid #8a7f62;
+  box-shadow: 1px 2px 4px rgb(0 0 0 / 0.35);
+  font-size: 12px;
+  line-height: 1.3;
+  color: #2a1208;
+}
+.cork-tag button {
+  font-size: 16px;
+  line-height: 1;
+  color: #8a2a1e;
+}
+
+/* The report: typed, stamped, with a grade in red ink. */
+.report {
+  position: relative;
+  padding: 26px 28px 28px 54px;
+  background: #fbf5e4;
+  border: 1px solid #cdbf99;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.25);
+  color: #2a1208;
+}
+/* Punch holes down the left edge. */
+.report::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 20px;
+  background: radial-gradient(circle at 10px 50%, #2c2619 0 8px, transparent 9px) 0 12% / 20px 34% no-repeat,
+    radial-gradient(circle at 10px 50%, #2c2619 0 8px, transparent 9px) 0 88% / 20px 34% no-repeat;
+}
+/* A coffee ring, because someone left a mug on it. */
+.report::after {
+  content: '';
+  position: absolute;
+  right: 60px;
+  bottom: 120px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 5px solid rgb(120 80 40 / 0.13);
+  pointer-events: none;
+}
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 3px double #2a1208;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.report-verdict {
+  position: relative;
+  padding-bottom: 8px;
+}
+.report-stamp {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.report-result {
+  padding-right: 190px;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+}
+.report-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+}
+.report-fields > div {
+  min-width: 120px;
+  padding: 6px 12px 8px;
+  border: 2px solid #2a1208;
+  background: rgb(255 255 255 / 0.4);
+}
+.report-fields dt {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b4a3a;
+}
+.report-fields dd {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.report-grade {
+  position: absolute;
+  right: 6px;
+  bottom: -6px;
+  transform: rotate(-9deg);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  color: #b4332c;
+}
+.report-grade span {
+  display: grid;
+  width: 74px;
+  height: 74px;
+  place-items: center;
+  border: 4px solid #b4332c;
+  border-radius: 50%;
+  font-size: 44px;
+}
+.report-h {
+  margin-bottom: 10px;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a2a1e;
+}
+.report-tickets {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+.report-tickets li {
+  display: grid;
+  height: 44px;
+  place-items: center;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 20px;
+  border: 2px dashed #b9a97c;
+  color: #8a7f62;
+}
+.report-tickets li.is-used {
+  border: 2px solid #8a2a1e;
+  background: #f1d9c4;
+  color: #8a2a1e;
+}
+.report-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #b9a97c;
+}
+.report-line:last-child {
+  border-bottom: 0;
+}
+.report-yes {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2f6a38;
+}
+.report-no {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9e2b22;
 }

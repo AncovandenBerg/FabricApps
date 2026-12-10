@@ -1,4 +1,5 @@
 import { AutoChart } from './charts';
+import { AREAS } from './areas';
 import { Panel } from './ui';
 import type { Card, Turn } from './useGame';
 
@@ -10,13 +11,6 @@ import type { Card, Turn } from './useGame';
  * run, never what the answer to the case is, so it cannot leak the solution.
  */
 
-const LEADS: { label: string; templates: string[] }[] = [
-  { label: 'Bank accounts', templates: ['iban_matches', 'vendor_details'] },
-  { label: 'Approval limits', templates: ['invoices_near_limit', 'approvals_by_approver', 'approvers_for_vendor'] },
-  { label: 'Amount patterns', templates: ['first_digit_distribution', 'spend_by_month'] },
-  { label: 'Supplier set-up', templates: ['vendors_without_po', 'new_vendors_since'] },
-  { label: 'Spend and volume', templates: ['top_vendors_by_spend', 'invoices_by_vendor'] },
-];
 
 function Tile({ value, label }: { value: string | number; label: string }) {
   return (
@@ -47,13 +41,13 @@ export function Insights({
           <Tile value={`${turns.length}/${total}`} label="Questions used" />
           <Tile value={formatCount(rowsSeen)} label="Rows examined" />
           <Tile value={cards.length} label="Pinned as evidence" />
-          <Tile value={LEADS.filter((l) => l.templates.some((t) => used.has(t))).length + '/' + LEADS.length} label="Areas checked" />
+          <Tile value={AREAS.filter((l) => l.templates.some((t) => used.has(t))).length + '/' + AREAS.length} label="Areas checked" />
         </div>
       </Panel>
 
       <Panel label="Areas checked">
         <ul className="flex flex-col">
-          {LEADS.map((lead) => {
+          {AREAS.map((lead) => {
             const done = lead.templates.some((t) => used.has(t));
             return (
               <li key={lead.label} className="flex items-center justify-between border-b border-border py-200 text-300 last:border-b-0">
